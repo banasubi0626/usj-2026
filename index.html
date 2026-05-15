@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>USJ 2026 スケジュール</title>
+<style>
+  :root {
+    --bg: #f5f5f7;
+    --card: #ffffff;
+    --text: #1c1c1e;
+    --sub: #6e6e73;
+    --accent: #0071e3;
+    --accent-light: #e8f1fd;
+    --now: #ff3b30;
+    --now-light: #fff1f0;
+    --done: #8e8e93;
+    --done-card: #f2f2f7;
+    --border: #e5e5ea;
+    --tab-bg: #e5e5ea;
+    --tab-active: #ffffff;
+    --check: #34c759;
+    --danger: #ff3b30;
+    --tag-ride: #5856d6;
+    --tag-show: #ff9500;
+    --tag-food: #30b0c7;
+    --tag-hotel: #34c759;
+    --tag-train: #ff2d55;
+    --tag-other: #8e8e93;
+    --modal-bg: rgba(0,0,0,0.5);
+    --input-bg: #f2f2f7;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #000000;
+      --card: #1c1c1e;
+      --text: #f5f5f7;
+      --sub: #aeaeb2;
+      --accent: #0a84ff;
+      --accent-light: #1a2a3d;
+      --now: #ff453a;
+      --now-light: #2c1a1a;
+      --done: #636366;
+      --done-card: #2c2c2e;
+      --border: #38383a;
+      --tab-bg: #2c2c2e;
+      --tab-active: #48484a;
+      --check: #32d74b;
+      --danger: #ff453a;
+      --tag-ride: #7b79e0;
+      --tag-show: #ffa030;
+      --tag-food: #40c8e0;
+      --tag-hotel: #32d74b;
+      --tag-train: #ff375f;
+      --tag-other: #aeaeb2;
+      --modal-bg: rgba(0,0,0,0.7);
+      --input-bg: #2c2c2e;
+    }
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, 'Hiragino Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 16px;
+    line-height: 1.5;
+    min-height: 100vh;
+    padding-bottom: 100px;
+  }
+
+  header {
+    background: var(--card);
+    padding: 16px 20px 0;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .header-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .header-title h1 {
+    font-size: 20px;
+    font-weight: 700;
+  }
+
+  .header-title .emoji { font-size: 22px; }
+
+  .clock {
+    font-size: 14px;
+    color: var(--sub);
+    margin-left: auto;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tabs {
+    display: flex;
+    background: var(--tab-bg);
+    border-radius: 10px;
+    padding: 3px;
+    gap: 2px;
+    margin-bottom: 12px;
+  }
+
+  .tab {
+    flex: 1;
+    padding: 8px 4px;
+    border: none;
+    background: transparent;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--sub);
+    cursor: pointer;
+    transition: all 0.15s;
+    text-align: center;
+  }
+
+  .tab.active {
+    background: var(--tab-active);
+    color: var(--text);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.15);
+  }
+
+  main { padding: 16px; }
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* Timeline */
+  .timeline { display: flex; flex-direction: column; gap: 0; }
+
+  .tl-item {
+    display: flex;
+    gap: 12px;
+    position: relative;
+  }
+
+  .tl-item:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    left: 46px;
+    top: 36px;
+    bottom: -8px;
+    width: 2px;
+    background: var(--border);
+  }
+
+  .tl-time {
+    width: 50px;
+    flex-shrink: 0;
+    padding-top: 14px;
+    text-align: right;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--sub);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+  }
+
+  .tl-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--border);
+    flex-shrink: 0;
+    margin-top: 18px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .tl-content {
+    flex: 1;
+    padding: 10px 14px;
+    background: var(--card);
+    border-radius: 12px;
+    margin-bottom: 10px;
+    border: 1px solid var(--border);
+    min-height: 50px;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .tl-content:active { opacity: 0.7; }
+
+  .tl-item.is-now .tl-dot {
+    background: var(--now);
+    box-shadow: 0 0 0 3px var(--now-light);
+  }
+
+  .tl-item.is-now .tl-content {
+    background: var(--now-light);
+    border-color: var(--now);
+  }
+
+  .tl-item.is-now .tl-time { color: var(--now); }
+
+  .tl-item.is-done .tl-content {
+    background: var(--done-card);
+    border-color: transparent;
+    opacity: 0.6;
+  }
+
+  .tl-item.is-done .tl-time { color: var(--done); }
+
+  .tl-title {
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 2px;
+  }
+
+  .tl-detail {
+    font-size: 13px;
+    color: var(--sub);
+    white-space: pre-wrap;
+  }
+
+  /* Tags */
+  .tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 6px;
+    color: #fff;
+    margin-bottom: 4px;
+  }
+
+  .tag-ride { background: var(--tag-ride); }
+  .tag-show { background: var(--tag-show); }
+  .tag-food { background: var(--tag-food); }
+  .tag-hotel { background: var(--tag-hotel); }
+  .tag-train { background: var(--tag-train); }
+  .tag-other { background: var(--tag-other); }
+
+  /* Hotel card */
+  .hotel-card {
+    background: var(--card);
+    border-radius: 14px;
+    padding: 16px;
+    margin-top: 4px;
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .hotel-icon { font-size: 32px; }
+  .hotel-name { font-size: 15px; font-weight: 700; }
+  .hotel-price { font-size: 14px; color: var(--sub); margin-top: 2px; }
+
+  .section-header {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--sub);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin: 20px 0 10px;
+  }
+
+  /* Attraction list */
+  .attr-list { display: flex; flex-direction: column; gap: 8px; }
+
+  .attr-item {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 14px 16px;
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .attr-check {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.15s;
+    margin-top: 1px;
+  }
+
+  .attr-check.checked { background: var(--check); border-color: var(--check); }
+  .attr-check.checked::after {
+    content: '';
+    width: 6px;
+    height: 10px;
+    border: 2px solid #fff;
+    border-top: none;
+    border-left: none;
+    transform: rotate(45deg) translateY(-1px);
+    display: block;
+  }
+
+  .attr-info { flex: 1; }
+  .attr-name { font-size: 15px; font-weight: 600; }
+  .attr-meta { font-size: 12px; color: var(--sub); margin-top: 3px; }
+
+  .attr-item.checked-item { opacity: 0.55; }
+  .attr-item.checked-item .attr-name { text-decoration: line-through; }
+
+  .priority-badge {
+    background: var(--now);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 6px;
+    flex-shrink: 0;
+  }
+
+  .counter {
+    font-size: 13px;
+    color: var(--sub);
+    margin-top: 8px;
+    text-align: center;
+  }
+
+  /* Now indicator */
+  .now-badge {
+    display: inline-block;
+    background: var(--now);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 800;
+    padding: 1px 5px;
+    border-radius: 4px;
+    margin-left: 6px;
+    vertical-align: middle;
+    animation: pulse 1.5s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.6; }
+  }
+
+  /* Info bar */
+  .info-bar {
+    background: var(--accent-light);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 13px;
+    color: var(--accent);
+    margin-bottom: 16px;
+    font-weight: 600;
+  }
+
+  /* Floating Add Button */
+  .fab {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    font-size: 28px;
+    font-weight: 300;
+    box-shadow: 0 4px 16px rgba(0,113,227,0.4);
+    cursor: pointer;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.15s;
+  }
+  .fab:active { transform: scale(0.92); }
+
+  /* Reset Button */
+  .reset-btn {
+    display: block;
+    margin: 24px auto 0;
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--sub);
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    cursor: pointer;
+  }
+
+  /* Modal */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: var(--modal-bg);
+    z-index: 200;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .modal-overlay.show { display: flex; }
+
+  .modal {
+    background: var(--card);
+    width: 100%;
+    max-width: 480px;
+    border-radius: 16px 16px 0 0;
+    padding: 20px;
+    max-height: 90vh;
+    overflow-y: auto;
+    animation: slideUp 0.25s ease-out;
+  }
+
+  @keyframes slideUp {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+  }
+
+  .modal-title {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 16px;
+  }
+
+  .form-group {
+    margin-bottom: 14px;
+  }
+
+  .form-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--sub);
+    margin-bottom: 6px;
+  }
+
+  .form-input, .form-select, .form-textarea {
+    width: 100%;
+    padding: 12px 14px;
+    background: var(--input-bg);
+    border: none;
+    border-radius: 10px;
+    font-size: 16px;
+    color: var(--text);
+    font-family: inherit;
+  }
+
+  .form-textarea {
+    resize: vertical;
+    min-height: 70px;
+  }
+
+  .form-row {
+    display: flex;
+    gap: 10px;
+  }
+  .form-row > * { flex: 1; }
+
+  .modal-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+  }
+
+  .btn {
+    flex: 1;
+    padding: 14px;
+    border: none;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-secondary { background: var(--input-bg); color: var(--text); }
+  .btn-danger { background: var(--danger); color: #fff; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-title">
+    <span class="emoji">🎢</span>
+    <h1>USJ 2026</h1>
+    <span class="clock" id="clock"></span>
+  </div>
+  <div class="tabs">
+    <button class="tab active" data-page="day16" onclick="switchTab('day16', this)">5/16（土）</button>
+    <button class="tab" data-page="day17" onclick="switchTab('day17', this)">5/17（日）</button>
+    <button class="tab" data-page="wishlist" onclick="switchTab('wishlist', this)">やりたい</button>
+  </div>
+</header>
+
+<main>
+
+<div id="day16" class="page active">
+  <div class="info-bar" id="info16"></div>
+  <div class="timeline" id="timeline16"></div>
+  <div class="section-header">宿泊</div>
+  <div class="hotel-card">
+    <div class="hotel-icon">🏨</div>
+    <div>
+      <div class="hotel-name">ユニバーサル・シンギュラリティホテル</div>
+      <div class="hotel-price">¥39,700（1泊）</div>
+    </div>
+  </div>
+</div>
+
+<div id="day17" class="page">
+  <div class="info-bar" id="info17"></div>
+  <div class="timeline" id="timeline17"></div>
+</div>
+
+<div id="wishlist" class="page">
+  <div class="section-header">やりたいアトラクション</div>
+  <div class="attr-list" id="wishlistList"></div>
+  <div class="counter" id="counter">0 / 0 クリア</div>
+  <button class="reset-btn" onclick="resetData()">⚠️ すべてのデータを初期化</button>
+</div>
+
+</main>
+
+<!-- FAB -->
+<button class="fab" id="fab" onclick="openAddModal()">＋</button>
+
+<!-- Schedule Edit Modal -->
+<div class="modal-overlay" id="scheduleModal">
+  <div class="modal">
+    <div class="modal-title" id="scheduleModalTitle">予定を追加</div>
+    <input type="hidden" id="editId">
+    <input type="hidden" id="editDay">
+
+    <div class="form-group">
+      <label class="form-label">日付</label>
+      <select class="form-select" id="inputDay">
+        <option value="16">5月16日（土）</option>
+        <option value="17">5月17日（日）</option>
+      </select>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">開始時刻</label>
+        <input type="time" class="form-input" id="inputStart" value="12:00">
+      </div>
+      <div class="form-group">
+        <label class="form-label">終了時刻</label>
+        <input type="time" class="form-input" id="inputEnd" value="13:00">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">タイトル</label>
+      <input type="text" class="form-input" id="inputTitle" placeholder="例: ランチ">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">カテゴリ</label>
+      <select class="form-select" id="inputCategory">
+        <option value="ride">乗り物</option>
+        <option value="show">ショー</option>
+        <option value="food">食事</option>
+        <option value="train">移動</option>
+        <option value="hotel">宿泊</option>
+        <option value="other">その他</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">メモ</label>
+      <textarea class="form-textarea" id="inputDetail" placeholder="場所、予約番号など"></textarea>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal('scheduleModal')">キャンセル</button>
+      <button class="btn btn-danger" id="deleteBtn" onclick="deleteItem()" style="display:none;">削除</button>
+      <button class="btn btn-primary" onclick="saveItem()">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- Wishlist Edit Modal -->
+<div class="modal-overlay" id="wishModal">
+  <div class="modal">
+    <div class="modal-title" id="wishModalTitle">やりたいリストに追加</div>
+    <input type="hidden" id="wishEditId">
+
+    <div class="form-group">
+      <label class="form-label">名前</label>
+      <input type="text" class="form-input" id="wishName" placeholder="例: フライング・ダイナソー">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">メモ（エリア・タイプなど）</label>
+      <input type="text" class="form-input" id="wishMeta" placeholder="例: ジュラシック・パーク / 屋外 / 乗り物">
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal('wishModal')">キャンセル</button>
+      <button class="btn btn-danger" id="wishDeleteBtn" onclick="deleteWish()" style="display:none;">削除</button>
+      <button class="btn btn-primary" onclick="saveWish()">保存</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ========== Default Data ==========
+  const DEFAULT_SCHEDULE = {
+    "16": [
+      { id: "s16-1", start: "11:00", end: "11:10", title: "のぞみ21号 出発", category: "train", detail: "〜11:10 ご乗車" },
+      { id: "s16-2", start: "12:00", end: "13:00", title: "新大阪 着", category: "train", detail: "" },
+      { id: "s16-3", start: "12:00", end: "14:00", title: "ランチ", category: "food", detail: "" },
+      { id: "s16-4", start: "14:00", end: "16:30", title: "Bチケット 利用開始", category: "ride", detail: "エクスプレスパス / 整理券など" },
+      { id: "s16-5", start: "16:40", end: "17:00", title: "🦅 フライト・オブ・ザ・ヒッポグリフ", category: "ride", detail: "ハリー・ポッターエリア / 屋外" },
+      { id: "s16-6", start: "20:00", end: "21:00", title: "予約イベント", category: "show", detail: "要確認" },
+      { id: "s16-7", start: "21:00", end: "23:00", title: "ホテルへ移動", category: "train", detail: "" }
+    ],
+    "17": [
+      { id: "s17-1", start: "12:00", end: "13:20", title: "🔍 名探偵コナン ミステリーレストラン", category: "food", detail: "要予約" },
+      { id: "s17-2", start: "13:20", end: "14:00", title: "移動", category: "other", detail: "" },
+      { id: "s17-3", start: "14:00", end: "14:40", title: "🎉 NO LIMIT! パレード", category: "show", detail: "Discover U!!! Version / 特別鑑賞エリアチケット" },
+      { id: "s17-4", start: "17:30", end: "17:45", title: "🎭 仮面舞踏会ミステリー チェックイン", category: "show", detail: "" },
+      { id: "s17-5", start: "18:00", end: "20:10", title: "🎭 仮面舞踏会ミステリー 本編", category: "show", detail: "マスカレードシリーズ" },
+      { id: "s17-6", start: "21:00", end: "23:59", title: "新大阪 → のぞみ510号", category: "train", detail: "帰路" }
+    ]
+  };
+
+  const DEFAULT_WISHLIST = [
+    { id: "w1", name: "🦅 フライト・オブ・ザ・ヒッポグリフ", meta: "ハリー・ポッター / 屋外 / 乗り物", priority: "予定済み" },
+    { id: "w2", name: "🦕 フライング・ダイナソー", meta: "ジュラシック・パーク / 屋外 / 乗り物", priority: "最優先" },
+    { id: "w3", name: "🦈 ジョーズ", meta: "アミティ・ヴィレッジ / 屋外 / 乗り物", priority: "" },
+    { id: "w4", name: "🏎️ マリオカート〜クッパの挑戦状〜", meta: "ニンテンドー・ワールド / 乗り物", priority: "" },
+    { id: "w5", name: "🦎 ヨッシー・アドベンチャー", meta: "ニンテンドー・ワールド / 乗り物", priority: "" },
+    { id: "w6", name: "🚀 スペース・ファンタジー・ザ・ライド", meta: "室内 / 乗り物", priority: "" },
+    { id: "w7", name: "🎢 ハリウッド・ドリーム・ザ・ライド", meta: "ハリウッド / 屋外 / 乗り物", priority: "" }
+  ];
+
+  const SCHED_KEY = 'usj_schedule_v2';
+  const WISH_KEY = 'usj_wishlist_v2';
+  const CHECK_KEY = 'usj_checks_v2';
+
+  // ========== Data Layer ==========
+  function loadSchedule() {
+    try {
+      const s = localStorage.getItem(SCHED_KEY);
+      return s ? JSON.parse(s) : JSON.parse(JSON.stringify(DEFAULT_SCHEDULE));
+    } catch(e) { return JSON.parse(JSON.stringify(DEFAULT_SCHEDULE)); }
+  }
+  function saveSchedule(data) { localStorage.setItem(SCHED_KEY, JSON.stringify(data)); }
+
+  function loadWishlist() {
+    try {
+      const w = localStorage.getItem(WISH_KEY);
+      return w ? JSON.parse(w) : JSON.parse(JSON.stringify(DEFAULT_WISHLIST));
+    } catch(e) { return JSON.parse(JSON.stringify(DEFAULT_WISHLIST)); }
+  }
+  function saveWishlist(data) { localStorage.setItem(WISH_KEY, JSON.stringify(data)); }
+
+  function loadChecks() {
+    try { return JSON.parse(localStorage.getItem(CHECK_KEY) || '{}'); } catch(e) { return {}; }
+  }
+  function saveChecks(data) { localStorage.setItem(CHECK_KEY, JSON.stringify(data)); }
+
+  // ========== Render ==========
+  const CATEGORY_LABEL = {
+    ride: { label: '乗り物', cls: 'tag-ride' },
+    show: { label: 'ショー', cls: 'tag-show' },
+    food: { label: '食事', cls: 'tag-food' },
+    train: { label: '移動', cls: 'tag-train' },
+    hotel: { label: '宿泊', cls: 'tag-hotel' },
+    other: { label: 'その他', cls: 'tag-other' }
+  };
+
+  function timeToMin(str) {
+    if (!str) return 0;
+    const parts = str.split(':');
+    return parseInt(parts[0]) * 60 + parseInt(parts[1]);
+  }
+
+  function renderTimeline(day) {
+    const container = document.getElementById('timeline' + day);
+    const items = loadSchedule()[day] || [];
+    items.sort((a, b) => timeToMin(a.start) - timeToMin(b.start));
+
+    container.innerHTML = '';
+    items.forEach(item => {
+      const cat = CATEGORY_LABEL[item.category] || CATEGORY_LABEL.other;
+      const div = document.createElement('div');
+      div.className = 'tl-item';
+      div.dataset.start = item.start;
+      div.dataset.end = item.end;
+
+      const timeDisplay = item.start.replace(/^0/, '');
+      div.innerHTML = `
+        <div class="tl-time">${timeDisplay}</div>
+        <div class="tl-dot"></div>
+        <div class="tl-content" data-id="${item.id}" data-day="${day}">
+          <span class="tag ${cat.cls}">${cat.label}</span>
+          <div class="tl-title">${escapeHtml(item.title)}</div>
+          ${item.detail ? `<div class="tl-detail">${escapeHtml(item.detail)}${item.end ? ` ／ 〜${item.end}` : ''}</div>` : (item.end ? `<div class="tl-detail">〜${item.end}</div>` : '')}
+        </div>
+      `;
+      div.querySelector('.tl-content').addEventListener('click', () => openEditModal(day, item.id));
+      container.appendChild(div);
+    });
+
+    if (items.length === 0) {
+      container.innerHTML = '<div style="text-align:center;color:var(--sub);padding:40px 0;font-size:14px;">予定がありません<br>右下の ＋ ボタンで追加</div>';
+    }
+  }
+
+  function renderWishlist() {
+    const list = loadWishlist();
+    const checks = loadChecks();
+    const container = document.getElementById('wishlistList');
+    container.innerHTML = '';
+
+    list.forEach(item => {
+      const isChecked = !!checks[item.id];
+      const div = document.createElement('div');
+      div.className = 'attr-item' + (isChecked ? ' checked-item' : '');
+      div.dataset.id = item.id;
+      div.innerHTML = `
+        <div class="attr-check${isChecked ? ' checked' : ''}"></div>
+        <div class="attr-info">
+          <div class="attr-name">${escapeHtml(item.name)}</div>
+          ${item.meta ? `<div class="attr-meta">${escapeHtml(item.meta)}</div>` : ''}
+        </div>
+        ${item.priority ? `<div class="priority-badge">${escapeHtml(item.priority)}</div>` : ''}
+      `;
+      div.querySelector('.attr-check').addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleWishCheck(item.id);
+      });
+      div.querySelector('.attr-info').addEventListener('click', () => openWishEditModal(item.id));
+      container.appendChild(div);
+    });
+
+    if (list.length === 0) {
+      container.innerHTML = '<div style="text-align:center;color:var(--sub);padding:40px 0;font-size:14px;">リストが空です<br>右下の ＋ ボタンで追加</div>';
+    }
+    updateCounter();
+  }
+
+  function escapeHtml(str) {
+    if (!str) return '';
+    return String(str).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  function updateCounter() {
+    const total = document.querySelectorAll('#wishlistList .attr-item').length;
+    const done = document.querySelectorAll('#wishlistList .attr-check.checked').length;
+    document.getElementById('counter').textContent = done + ' / ' + total + ' クリア 🎉';
+  }
+
+  function toggleWishCheck(id) {
+    const checks = loadChecks();
+    checks[id] = !checks[id];
+    saveChecks(checks);
+    renderWishlist();
+  }
+
+  // ========== Schedule CRUD ==========
+  function openAddModal() {
+    const currentPage = document.querySelector('.tab.active').dataset.page;
+    if (currentPage === 'wishlist') {
+      openWishAddModal();
+    } else {
+      const day = currentPage === 'day17' ? '17' : '16';
+      openScheduleAddModal(day);
+    }
+  }
+
+  function openScheduleAddModal(day) {
+    document.getElementById('scheduleModalTitle').textContent = '予定を追加';
+    document.getElementById('editId').value = '';
+    document.getElementById('inputDay').value = day;
+    document.getElementById('inputStart').value = '12:00';
+    document.getElementById('inputEnd').value = '13:00';
+    document.getElementById('inputTitle').value = '';
+    document.getElementById('inputCategory').value = 'other';
+    document.getElementById('inputDetail').value = '';
+    document.getElementById('deleteBtn').style.display = 'none';
+    document.getElementById('scheduleModal').classList.add('show');
+  }
+
+  function openEditModal(day, id) {
+    const items = loadSchedule()[day] || [];
+    const item = items.find(i => i.id === id);
+    if (!item) return;
+
+    document.getElementById('scheduleModalTitle').textContent = '予定を編集';
+    document.getElementById('editId').value = id;
+    document.getElementById('editDay').value = day;
+    document.getElementById('inputDay').value = day;
+    document.getElementById('inputStart').value = item.start;
+    document.getElementById('inputEnd').value = item.end || '';
+    document.getElementById('inputTitle').value = item.title;
+    document.getElementById('inputCategory').value = item.category || 'other';
+    document.getElementById('inputDetail').value = item.detail || '';
+    document.getElementById('deleteBtn').style.display = 'block';
+    document.getElementById('scheduleModal').classList.add('show');
+  }
+
+  function saveItem() {
+    const id = document.getElementById('editId').value;
+    const origDay = document.getElementById('editDay').value;
+    const newDay = document.getElementById('inputDay').value;
+    const title = document.getElementById('inputTitle').value.trim();
+
+    if (!title) { alert('タイトルを入力してください'); return; }
+
+    const newItem = {
+      id: id || ('s' + Date.now()),
+      start: document.getElementById('inputStart').value || '12:00',
+      end: document.getElementById('inputEnd').value || '',
+      title: title,
+      category: document.getElementById('inputCategory').value,
+      detail: document.getElementById('inputDetail').value.trim()
+    };
+
+    const data = loadSchedule();
+    if (!data[newDay]) data[newDay] = [];
+
+    if (id && origDay) {
+      // Edit: remove from old day, add to new day
+      data[origDay] = data[origDay].filter(i => i.id !== id);
+      data[newDay].push(newItem);
+    } else {
+      data[newDay].push(newItem);
+    }
+    saveSchedule(data);
+    closeModal('scheduleModal');
+    renderTimeline('16');
+    renderTimeline('17');
+    highlightTimeline();
+  }
+
+  function deleteItem() {
+    if (!confirm('この予定を削除しますか？')) return;
+    const id = document.getElementById('editId').value;
+    const day = document.getElementById('editDay').value;
+    const data = loadSchedule();
+    data[day] = (data[day] || []).filter(i => i.id !== id);
+    saveSchedule(data);
+    closeModal('scheduleModal');
+    renderTimeline('16');
+    renderTimeline('17');
+    highlightTimeline();
+  }
+
+  // ========== Wishlist CRUD ==========
+  function openWishAddModal() {
+    document.getElementById('wishModalTitle').textContent = 'やりたいリストに追加';
+    document.getElementById('wishEditId').value = '';
+    document.getElementById('wishName').value = '';
+    document.getElementById('wishMeta').value = '';
+    document.getElementById('wishDeleteBtn').style.display = 'none';
+    document.getElementById('wishModal').classList.add('show');
+  }
+
+  function openWishEditModal(id) {
+    const list = loadWishlist();
+    const item = list.find(i => i.id === id);
+    if (!item) return;
+    document.getElementById('wishModalTitle').textContent = 'やりたいリストを編集';
+    document.getElementById('wishEditId').value = id;
+    document.getElementById('wishName').value = item.name;
+    document.getElementById('wishMeta').value = item.meta || '';
+    document.getElementById('wishDeleteBtn').style.display = 'block';
+    document.getElementById('wishModal').classList.add('show');
+  }
+
+  function saveWish() {
+    const id = document.getElementById('wishEditId').value;
+    const name = document.getElementById('wishName').value.trim();
+    const meta = document.getElementById('wishMeta').value.trim();
+    if (!name) { alert('名前を入力してください'); return; }
+
+    const list = loadWishlist();
+    if (id) {
+      const item = list.find(i => i.id === id);
+      if (item) { item.name = name; item.meta = meta; }
+    } else {
+      list.push({ id: 'w' + Date.now(), name: name, meta: meta, priority: '' });
+    }
+    saveWishlist(list);
+    closeModal('wishModal');
+    renderWishlist();
+  }
+
+  function deleteWish() {
+    if (!confirm('この項目を削除しますか？')) return;
+    const id = document.getElementById('wishEditId').value;
+    const list = loadWishlist().filter(i => i.id !== id);
+    saveWishlist(list);
+    const checks = loadChecks();
+    delete checks[id];
+    saveChecks(checks);
+    closeModal('wishModal');
+    renderWishlist();
+  }
+
+  // ========== UI ==========
+  function closeModal(id) {
+    document.getElementById(id).classList.remove('show');
+  }
+
+  // Tap outside to close
+  document.querySelectorAll('.modal-overlay').forEach(o => {
+    o.addEventListener('click', (e) => {
+      if (e.target === o) o.classList.remove('show');
+    });
+  });
+
+  function switchTab(pageId, btn) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.getElementById(pageId).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  function updateClock() {
+    const now = new Date();
+    const h = String(now.getHours()).padStart(2, '0');
+    const m = String(now.getMinutes()).padStart(2, '0');
+    document.getElementById('clock').textContent = h + ':' + m;
+  }
+
+  function highlightTimeline() {
+    const now = new Date();
+    const nowMin = now.getHours() * 60 + now.getMinutes();
+    const date = now.getDate();
+    const month = now.getMonth(); // May = 4
+    const targetDay = (month === 4 && date === 16) ? '16' : (month === 4 && date === 17) ? '17' : null;
+
+    ['16', '17'].forEach(d => {
+      const items = document.querySelectorAll('#timeline' + d + ' .tl-item');
+      items.forEach(item => {
+        item.classList.remove('is-now', 'is-done');
+        const badge = item.querySelector('.now-badge');
+        if (badge) badge.remove();
+      });
+
+      if (d !== targetDay) return;
+
+      let foundNow = false;
+      items.forEach(item => {
+        const start = item.dataset.start;
+        const end = item.dataset.end;
+        if (!start) return;
+        const startMin = timeToMin(start);
+        const endMin = end ? timeToMin(end) : startMin + 60;
+
+        if (nowMin >= endMin) {
+          item.classList.add('is-done');
+        } else if (nowMin >= startMin && nowMin < endMin && !foundNow) {
+          item.classList.add('is-now');
+          foundNow = true;
+          const title = item.querySelector('.tl-title');
+          if (title) {
+            const badge = document.createElement('span');
+            badge.className = 'now-badge';
+            badge.textContent = 'NOW';
+            title.appendChild(badge);
+          }
+        }
+      });
+    });
+
+    const i16 = document.getElementById('info16');
+    const i17 = document.getElementById('info17');
+    const h = String(now.getHours()).padStart(2, '0');
+    const m = String(now.getMinutes()).padStart(2, '0');
+    if (targetDay === '16') {
+      i16.textContent = '現在 ' + h + ':' + m + ' ／ 今日はUSJ楽しんで！🎢';
+      i17.textContent = '5月17日（日）の予定';
+    } else if (targetDay === '17') {
+      i16.textContent = '5月16日（土）の予定';
+      i17.textContent = '現在 ' + h + ':' + m + ' ／ 今日も楽しんで！🎢';
+    } else {
+      i16.textContent = '5月16日（土）の予定';
+      i17.textContent = '5月17日（日）の予定';
+    }
+  }
+
+  function resetData() {
+    if (!confirm('すべての予定・やりたいリスト・チェック状態を初期値に戻します。よろしいですか？')) return;
+    localStorage.removeItem(SCHED_KEY);
+    localStorage.removeItem(WISH_KEY);
+    localStorage.removeItem(CHECK_KEY);
+    renderTimeline('16');
+    renderTimeline('17');
+    renderWishlist();
+    highlightTimeline();
+  }
+
+  // ========== Init ==========
+  renderTimeline('16');
+  renderTimeline('17');
+  renderWishlist();
+  highlightTimeline();
+  updateClock();
+  setInterval(() => { updateClock(); highlightTimeline(); }, 30000);
+
+  // Auto switch to today's tab
+  (function autoTab() {
+    const now = new Date();
+    if (now.getMonth() === 4 && now.getDate() === 17) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      const t = document.querySelector('.tab[data-page="day17"]');
+      t.classList.add('active');
+      document.getElementById('day17').classList.add('active');
+    }
+  })();
+</script>
+
+</body>
+</html>
