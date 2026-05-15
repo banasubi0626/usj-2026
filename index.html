@@ -615,42 +615,46 @@
   // ========== Default Data ==========
   const DEFAULT_SCHEDULE = {
     "16": [
-      { id: "s16-1", start: "11:10", end: "12:00", title: "🚄 のぞみ21号 出発", category: "train", detail: "新大阪へ" },
+      { id: "s16-1", start: "11:10", end: "12:00", title: "🚄 のぞみ21号", category: "train", detail: "新大阪へ" },
       { id: "s16-2", start: "12:00", end: "13:00", title: "新大阪 着", category: "train", detail: "" },
-      { id: "s16-3", start: "14:00", end: "16:30", title: "🎫 Bチケット 利用開始", category: "ride", detail: "エクスプレスパス / 整理券など" },
-      { id: "s16-4", start: "16:40", end: "17:00", title: "🦅 フライト・オブ・ザ・ヒッポグリフ", category: "ride", detail: "ハリー・ポッターエリア / 屋外" },
+      { id: "s16-3", start: "14:00", end: "16:30", title: "🎫 Bチケット", category: "ride", detail: "" },
+      { id: "s16-4", start: "16:40", end: "17:00", title: "🦅 フライト・オブ・ザ・ヒッポグリフ", category: "ride", detail: "ハリー・ポッターエリア" },
       { id: "s16-5", start: "20:00", end: "22:00", title: "🍻 リベで貸し切り", category: "other", detail: "" }
     ],
     "17": [
-      { id: "s17-1", start: "12:00", end: "13:20", title: "🔍 名探偵コナン・ミステリー・レストラン", category: "food", detail: "要予約" },
-      { id: "s17-2", start: "13:20", end: "14:00", title: "移動", category: "other", detail: "" },
-      { id: "s17-3", start: "14:00", end: "14:40", title: "🎉 NO LIMIT! パレード", category: "show", detail: "Discover U!!! バージョン / 特別鑑賞エリア入場券" },
-      { id: "s17-4", start: "17:30", end: "17:45", title: "🎭 狙われた仮面舞踏会 受付", category: "show", detail: "東野圭吾『マスカレード』シリーズ" },
-      { id: "s17-5", start: "18:00", end: "20:10", title: "🎭 狙われた仮面舞踏会 体験", category: "show", detail: "東野圭吾『マスカレード』シリーズ" },
-      { id: "s17-6", start: "21:00", end: "23:59", title: "🚄 新大阪 → のぞみ510号", category: "train", detail: "帰路" }
+      { id: "s17-1", start: "09:00", end: "09:30", title: "🏨 ホテルチェックアウト", category: "hotel", detail: "" },
+      { id: "s17-2", start: "09:30", end: "10:30", title: "🚀 スペース・ファンタジー・ザ・ライド", category: "ride", detail: "時間指定なし" },
+      { id: "s17-3", start: "10:30", end: "10:50", title: "🦈 ジョーズ or 🦖 ジュラシックパーク", category: "ride", detail: "時間指定なし" },
+      { id: "s17-4", start: "10:50", end: "11:10", title: "👁️ 呪術廻戦・ザ・リアル 4-D", category: "show", detail: "" },
+      { id: "s17-5", start: "12:00", end: "13:20", title: "🔍 名探偵コナン・ミステリー・レストラン", category: "food", detail: "★予約済み" },
+      { id: "s17-6", start: "13:20", end: "14:00", title: "移動", category: "other", detail: "" },
+      { id: "s17-7", start: "14:00", end: "14:40", title: "🎉 NO LIMIT! パレード", category: "show", detail: "★Discover U!!! バージョン / 特別鑑賞エリア入場券" },
+      { id: "s17-8", start: "16:10", end: "16:40", title: "🟡 ミニオン・ハチャメチャ 大悪党への道", category: "ride", detail: "" },
+      { id: "s17-9", start: "17:30", end: "17:45", title: "🎭 狙われた仮面舞踏会 受付", category: "show", detail: "★東野圭吾『マスカレード』シリーズ" },
+      { id: "s17-10", start: "18:00", end: "20:10", title: "🎭 狙われた仮面舞踏会 体験", category: "show", detail: "★東野圭吾『マスカレード』シリーズ" },
+      { id: "s17-11", start: "21:00", end: "23:59", title: "🚄 新大阪 → のぞみ510号", category: "train", detail: "帰路" }
     ]
   };
 
   const DEFAULT_WISHLIST = [
-    { id: "w1", name: "🧙 ハリー・ポッター・アンド・ザ・フォービドゥン・ジャーニー", meta: "ハリー・ポッター / 室内 / 乗り物", priority: "なつ" },
-    { id: "w2", name: "🦅 フライト・オブ・ザ・ヒッポグリフ", meta: "ハリー・ポッター / 屋外 / 乗り物", priority: "予定済み" },
-    { id: "w3", name: "🦈 ジョーズ", meta: "アミティ・ヴィレッジ / 屋外 / 乗り物", priority: "なつ" },
-    { id: "w4", name: "🦖 ジュラシック・パーク・ザ・ライド", meta: "ジュラシック・パーク / 乗り物", priority: "なつ" },
-    { id: "w5", name: "🦕 ザ・フライング・ダイナソー", meta: "ジュラシック・パーク / 屋外 / 乗り物", priority: "なつ" },
-    { id: "w6", name: "🚀 スペース・ファンタジー・ザ・ライド", meta: "室内 / 乗り物", priority: "なつ" },
-    { id: "w7", name: "🎢 ハリウッド・ドリーム・ザ・ライド", meta: "ハリウッド / 屋外 / 乗り物", priority: "なつ" },
-    { id: "w8", name: "🏎️ マリオカート〜クッパの挑戦状〜", meta: "ニンテンドー・ワールド / 乗り物", priority: "" },
-    { id: "w9", name: "🦎 ヨッシー・アドベンチャー", meta: "ニンテンドー・ワールド / 乗り物", priority: "" },
-    { id: "w10", name: "🐵 ドンキーコングのクレイジートロッコ", meta: "ニンテンドー・ワールド / 乗り物", priority: "" },
-    { id: "w11", name: "🟡 ミニオン・ハチャメチャ・ライド", meta: "ミニオン・パーク / 室内 / 乗り物", priority: "" },
-    { id: "w12", name: "🟡 ミニオン・ハチャメチャ・ミッション", meta: "ミニオン・パーク / 乗り物", priority: "" },
-    { id: "w13", name: "🔍 名探偵コナン 4-D ライブショー", meta: "夜空の宝石（ジュエル） / ショー", priority: "" },
-    { id: "w14", name: "👁️ 呪術廻戦 ザ・リアル 4-D", meta: "～廻る時計台～ / ショー", priority: "" }
+    { id: "w1", name: "🔍 名探偵コナン・ミステリー・レストラン", meta: "5/17 12:00〜 / 食事", priority: "★予約済" },
+    { id: "w2", name: "🎉 NO LIMIT! パレード", meta: "5/17 14:00〜 / Discover U!!! バージョン", priority: "★予約済" },
+    { id: "w3", name: "🎭 狙われた仮面舞踏会", meta: "5/17 18:00〜 / 東野圭吾『マスカレード』", priority: "★予約済" },
+    { id: "w4", name: "🧙 ハリー・ポッター・アンド・ザ・フォービドゥン・ジャーニー", meta: "ハリー・ポッター / 乗り物", priority: "なつ" },
+    { id: "w5", name: "🦈 ジョーズ", meta: "アミティ・ビレッジ / 乗り物", priority: "なつ" },
+    { id: "w6", name: "🦖 ジュラシック・パーク・ザ・ライド", meta: "ジュラシック・パーク / 乗り物", priority: "なつ" },
+    { id: "w7", name: "🦕 ザ・フライング・ダイナソー", meta: "ジュラシック・パーク / 乗り物", priority: "なつ" },
+    { id: "w8", name: "🚀 スペース・ファンタジー・ザ・ライド", meta: "ハリウッド / 乗り物", priority: "なつ" },
+    { id: "w9", name: "🎢 ハリウッド・ドリーム・ザ・ライド", meta: "ハリウッド / 乗り物", priority: "なつ" },
+    { id: "w10", name: "👁️ 呪術廻戦・ザ・リアル 4-D", meta: "ショー", priority: "なつ" },
+    { id: "w11", name: "🎯 景品ゲーム", meta: "ユニバーサルワンダーランド", priority: "ぬん" },
+    { id: "w12", name: "🎤 シング・オン・ツアー", meta: "ハリウッド / ショー", priority: "ぬん" },
+    { id: "w13", name: "🎸 ユニバーサル・モンスター・ライブ・ロックンロール・ショー", meta: "ショー", priority: "ぬん" }
   ];
 
-  const SCHED_KEY = 'usj_schedule_v3';
-  const WISH_KEY = 'usj_wishlist_v3';
-  const CHECK_KEY = 'usj_checks_v3';
+  const SCHED_KEY = 'usj_schedule_v4';
+  const WISH_KEY = 'usj_wishlist_v4';
+  const CHECK_KEY = 'usj_checks_v4';
 
   // ========== Data Layer ==========
   function loadSchedule() {
